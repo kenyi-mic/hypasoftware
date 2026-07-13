@@ -4,6 +4,21 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  FaHome,
+  FaSearch,
+  FaHeadset,
+  FaArrowRight,
+  FaExclamationTriangle,
+  FaLightbulb,
+  FaChevronRight,
+  FaRocket,
+  FaProjectDiagram,
+  FaInfoCircle,
+  FaEnvelope,
+  FaPhone,
+} from "react-icons/fa";
+import { HiArrowRight } from "react-icons/hi";
 
 const NotFoundPage = () => {
   const pathname = usePathname();
@@ -11,42 +26,27 @@ const NotFoundPage = () => {
   const [isInternalLink, setIsInternalLink] = useState<boolean>(true);
 
   useEffect(() => {
-    let isMounted = true;
+    setClickedLink(pathname);
 
-    const analyzePath = () => {
-      if (!isMounted) return;
+    const commonExternalDomains = [".com", ".org", ".net", ".edu", ".gov"];
+    const isLikelyExternal = commonExternalDomains.some((domain) =>
+      pathname.toLowerCase().includes(domain),
+    );
+    setIsInternalLink(!isLikelyExternal);
 
-      // Get the current path that caused the 404
-      setClickedLink(pathname);
-
-      // Check if this might be an external link or a common typo
-      const commonExternalDomains = [".com", ".org", ".net", ".edu", ".gov"];
-      const isLikelyExternal = commonExternalDomains.some((domain) =>
-        pathname.toLowerCase().includes(domain)
-      );
-      setIsInternalLink(!isLikelyExternal);
-
-      // Log the 404 for analytics
+    if (process.env.NODE_ENV === "development") {
       console.warn(`404 Error: User attempted to access ${pathname}`);
-    };
+    }
+  }, [pathname]);
 
-    analyzePath();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [pathname]); // Add pathname as dependency
-
-  // Common fixes for frequent issues
   const getSuggestedFixes = () => {
     const fixes = [];
 
-    // Check for common typos in the path
     if (pathname.includes("abot") || pathname.includes("abou")) {
       fixes.push({
         type: "typo",
         message: 'Did you mean "/about"?',
-        correctPath: "/about",
+        correctPath: "/about/who-we-are",
       });
     }
 
@@ -62,11 +62,26 @@ const NotFoundPage = () => {
       fixes.push({
         type: "typo",
         message: 'Did you mean "/contact"?',
-        correctPath: "/contact",
+        correctPath: "/contact/contact",
       });
     }
 
-    // Check for case sensitivity issues
+    if (pathname.includes("blog") || pathname.includes("news")) {
+      fixes.push({
+        type: "typo",
+        message: "Looking for our blog?",
+        correctPath: "/blog",
+      });
+    }
+
+    if (pathname.includes("team") || pathname.includes("staff")) {
+      fixes.push({
+        type: "typo",
+        message: "Looking for our team?",
+        correctPath: "/about/our-team",
+      });
+    }
+
     if (pathname.toLowerCase() !== pathname) {
       fixes.push({
         type: "case_sensitivity",
@@ -75,7 +90,6 @@ const NotFoundPage = () => {
       });
     }
 
-    // Check for trailing slash issues
     if (pathname.endsWith("/") && pathname !== "/") {
       fixes.push({
         type: "trailing_slash",
@@ -90,135 +104,133 @@ const NotFoundPage = () => {
   const suggestedFixes = getSuggestedFixes();
   const hasSuggestedFixes = suggestedFixes.length > 0;
 
-  // Get popular pages based on the context
-  const getPopularPages = () => {
-    const basePages = [
-      { name: "Home", path: "/", description: "Return to our homepage" },
-      {
-        name: "Our Projects",
-        path: "/projects",
-        description: "Explore our educational solutions",
-      },
-      {
-        name: "About Us",
-        path: "/about",
-        description: "Learn about our mission",
-      },
-      {
-        name: "Contact",
-        path: "/contact",
-        description: "Get in touch with our team",
-      },
-    ];
-
-    // Add context-specific suggestions
-    if (pathname.includes("blog") || pathname.includes("news")) {
-      basePages.push({
-        name: "News & Blog",
-        path: "/news",
-        description: "Check out our latest articles",
-      });
-    }
-
-    if (pathname.includes("product") || pathname.includes("software")) {
-      basePages.push({
-        name: "Products",
-        path: "/projects",
-        description: "View all our educational products",
-      });
-    }
-
-    return basePages;
-  };
-
-  const popularPages = getPopularPages();
+  const popularPages = [
+    {
+      name: "Home",
+      path: "/",
+      description: "Return to our homepage",
+      icon: FaHome,
+      gradient: "from-blue-500 to-cyan-500",
+    },
+    {
+      name: "Projects",
+      path: "/projects",
+      description: "Explore our educational solutions",
+      icon: FaProjectDiagram,
+      gradient: "from-purple-500 to-pink-500",
+    },
+    {
+      name: "About Us",
+      path: "/about/who-we-are",
+      description: "Learn about our mission",
+      icon: FaInfoCircle,
+      gradient: "from-green-500 to-emerald-500",
+    },
+    {
+      name: "Contact",
+      path: "/contact/contact",
+      description: "Get in touch with our team",
+      icon: FaEnvelope,
+      gradient: "from-orange-500 to-red-500",
+    },
+    {
+      name: "Support",
+      path: "/contact/support",
+      description: "Get help and technical support",
+      icon: FaHeadset,
+      gradient: "from-indigo-500 to-violet-500",
+    },
+    {
+      name: "Live Demo",
+      path: "https://school.hypasoftware.com",
+      description: "Try HypaEDU live demo",
+      icon: FaRocket,
+      gradient: "from-teal-500 to-green-500",
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-gray-900 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
-      <div className="max-w-2xl w-full text-center">
-        {/* Animated 404 Number */}
-        <div className="mb-8">
+    <div className="min-h-screen bg-white dark:bg-gray-950 relative flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
+      {/* Background decorations */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/5 rounded-full blur-3xl" />
+      </div>
+
+      <div className="relative max-w-3xl w-full text-center">
+        {/* 404 Number */}
+        <div className="mb-6">
           <div className="relative inline-block">
-            <span className="text-9xl font-bold text-white opacity-10 absolute -top-4 -left-4">
+            <span className="text-[150px] sm:text-[200px] font-bold text-gray-100 dark:text-gray-900 select-none">
               404
             </span>
-            <span className="text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-purple-200 relative">
-              404
-            </span>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-[150px] sm:text-[200px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
+                404
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Main Message */}
-        <h1 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-          Page Not Found
-        </h1>
+        <div className="mb-6">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-3">
+            Page Not Found
+          </h1>
+          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
+            Oops! The page you&apos;re looking for doesn&apos;t exist or has
+            been moved to a new location.
+          </p>
+        </div>
 
-        {/* Error Details */}
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 shadow-lg mb-8 text-left border border-white/20">
-          <div className="flex items-start space-x-3">
-            <div className="flex-shrink-0 w-6 h-6 bg-red-400 rounded-full flex items-center justify-center mt-1">
-              <svg
-                className="w-4 h-4 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+        {/* Error Details Card */}
+        <div className="bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 mb-8 text-left">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-rose-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
+              <FaExclamationTriangle className="w-6 h-6 text-white" />
             </div>
-            <div className="flex-1">
-              <h3 className="text-lg font-semibold text-white mb-2">
-                We couldn&apos;t find the page you&apos;re looking for
+            <div className="flex-1 min-w-0">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                We couldn&apos;t find that page
               </h3>
-              <p className="text-purple-100 mb-4">
-                The page{" "}
-                <code className="bg-white/20 px-2 py-1 rounded text-sm font-mono text-white">
-                  &quot;{clickedLink}&quot;
+              <p className="text-gray-600 dark:text-gray-400 mb-3">
+                The requested URL{" "}
+                <code className="px-2 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400">
+                  {clickedLink}
                 </code>{" "}
-                doesn&apos;t exist or may have been moved.
+                could not be found on this server.
               </p>
-
-              {isInternalLink ? (
-                <p className="text-purple-100">
-                  This appears to be an internal link that might be broken or
-                  outdated.
-                </p>
-              ) : (
-                <p className="text-purple-100">
-                  This looks like it might be an external link. Please check the
-                  URL or contact the source.
-                </p>
-              )}
+              <p className="text-sm text-gray-500 dark:text-gray-500">
+                {isInternalLink
+                  ? "This appears to be an internal link that may be broken or outdated."
+                  : "This looks like it might be an external link. Please verify the URL and try again."}
+              </p>
             </div>
           </div>
 
           {/* Suggested Fixes */}
           {hasSuggestedFixes && (
-            <div className="mt-6 pt-6 border-t border-white/20">
-              <h4 className="text-sm font-semibold text-white mb-3 uppercase tracking-wide">
+            <div className="mt-5 pt-5 border-t border-gray-200 dark:border-gray-800">
+              <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 uppercase tracking-wide flex items-center gap-2">
+                <FaLightbulb className="w-4 h-4 text-yellow-500" />
                 Quick Fixes
               </h4>
               <div className="space-y-2">
                 {suggestedFixes.map((fix, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between p-3 bg-white/10 rounded-lg border border-white/10"
+                    className="flex items-center justify-between gap-4 p-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700"
                   >
-                    <div>
-                      <p className="text-sm font-medium text-white">
-                        {fix.message}
-                      </p>
-                    </div>
+                    <p className="text-sm text-gray-700 dark:text-gray-300">
+                      {fix.message}
+                    </p>
                     <Link
                       href={fix.correctPath}
-                      className="px-3 py-1 bg-white text-purple-600 text-sm font-medium rounded hover:bg-purple-50 transition-colors"
+                      className="px-4 py-1.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold rounded-lg hover:shadow-lg hover:shadow-blue-500/25 transition-all duration-300 whitespace-nowrap flex items-center gap-1.5"
                     >
-                      Try This
+                      Go There
+                      <FaArrowRight className="w-3 h-3" />
                     </Link>
                   </div>
                 ))}
@@ -227,126 +239,108 @@ const NotFoundPage = () => {
           )}
         </div>
 
-        {/* Search Suggestion */}
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 mb-8 border border-white/20">
-          <h3 className="text-lg font-semibold text-white mb-3">
-            Can&apos;t find what you&apos;re looking for?
-          </h3>
-          <p className="text-purple-100 mb-4">
-            Try searching our website for the content you need.
-          </p>
-          <Link
-            href="/search"
-            className="inline-flex items-center px-6 py-3 bg-white text-purple-600 font-medium rounded-lg hover:bg-purple-50 transition-colors"
-          >
-            <svg
-              className="w-5 h-5 mr-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-            Search Website
-          </Link>
-        </div>
-
         {/* Popular Pages */}
         <div className="mb-8">
-          <h3 className="text-lg font-semibold text-white mb-4">
-            Popular Pages You Might Like
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center justify-center gap-2">
+            <FaSearch className="w-5 h-5 text-blue-500" />
+            You might be looking for...
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {popularPages.map((page) => (
-              <Link
-                key={page.path}
-                href={page.path}
-                className="p-4 bg-white/10 backdrop-blur-sm rounded-xl hover:bg-white/20 transition-all border border-white/20 text-left group hover:border-white/30"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-semibold text-white group-hover:text-purple-200 transition-colors">
-                      {page.name}
-                    </h4>
-                    <p className="text-sm text-purple-100 mt-1">
-                      {page.description}
-                    </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {popularPages.map((page) => {
+              const IconComponent = page.icon;
+              const isExternal = page.path.startsWith("http");
+
+              return (
+                <Link
+                  key={page.path}
+                  href={page.path}
+                  target={isExternal ? "_blank" : undefined}
+                  rel={isExternal ? "noopener noreferrer" : undefined}
+                  className="group p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:shadow-lg hover:border-blue-200 dark:hover:border-blue-800 transition-all duration-300 text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 bg-gradient-to-br ${page.gradient} rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300`}
+                    >
+                      <IconComponent className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-semibold text-gray-900 dark:text-white text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                        {page.name}
+                      </h4>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                        {page.description}
+                      </p>
+                    </div>
+                    <HiArrowRight className="w-4 h-4 text-gray-400 group-hover:text-blue-500 group-hover:translate-x-1 transition-all flex-shrink-0" />
                   </div>
-                  <svg
-                    className="w-5 h-5 text-purple-200 group-hover:text-white transition-colors"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 5l7 7-7 7"
-                    />
-                  </svg>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </div>
 
         {/* Help Section */}
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-          <h3 className="text-lg font-semibold text-white mb-3">
-            Still Need Help?
-          </h3>
-          <p className="text-purple-100 mb-4">
-            Our support team is here to help you find what you&apos;re looking
-            for.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/contact"
-              className="px-6 py-3 bg-white text-purple-600 font-medium rounded-lg hover:bg-purple-50 transition-colors text-center"
-            >
-              Contact Support
-            </Link>
-            <Link
-              href="/"
-              className="px-6 py-3 border border-white/30 text-white font-medium rounded-lg hover:bg-white/10 transition-colors text-center"
-            >
-              Go Home
-            </Link>
+        <div className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl p-8 text-white relative overflow-hidden">
+          <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
+
+          <div className="relative">
+            <FaHeadset className="w-12 h-12 text-white/80 mx-auto mb-4" />
+            <h3 className="text-2xl font-bold mb-2">Still Need Help?</h3>
+            <p className="text-blue-100 mb-6 max-w-md mx-auto">
+              Our support team is ready to help you find what you&apos;re
+              looking for or answer any questions.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link
+                href="/contact/support"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-blue-600 font-semibold rounded-xl hover:shadow-xl hover:shadow-white/20 transition-all duration-300"
+              >
+                <FaHeadset className="w-5 h-5" />
+                Contact Support
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-white/30 text-white font-semibold rounded-xl hover:bg-white/10 transition-all duration-300"
+              >
+                <FaHome className="w-5 h-5" />
+                Go Home
+              </Link>
+            </div>
+
+            <div className="mt-6 flex items-center justify-center gap-6 text-sm text-blue-200">
+              <a
+                href="tel:+211928973996"
+                className="flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <FaPhone className="w-3.5 h-3.5" />
+                +211 928 973 996
+              </a>
+              <a
+                href="mailto:info@hypasoftware.com"
+                className="flex items-center gap-1.5 hover:text-white transition-colors"
+              >
+                <FaEnvelope className="w-3.5 h-3.5" />
+                info@hypasoftware.com
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* Debug Information (Visible in development only) */}
+        {/* Development Debug Info */}
         {process.env.NODE_ENV === "development" && (
-          <div className="mt-8 p-4 bg-yellow-500/20 backdrop-blur-sm border border-yellow-400/30 rounded-lg">
-            <h4 className="text-sm font-semibold text-yellow-200 mb-2">
-              Development Info
+          <div className="mt-8 p-4 bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800 rounded-xl text-left">
+            <h4 className="text-sm font-semibold text-yellow-800 dark:text-yellow-200 mb-2">
+              🔧 Development Info
             </h4>
-            <div className="text-xs text-yellow-100 space-y-1">
-              <p>
-                <strong>Path:</strong> {pathname}
-              </p>
-              <p>
-                <strong>Internal Link:</strong> {isInternalLink ? "Yes" : "No"}
-              </p>
-              <p>
-                <strong>Suggested Fixes:</strong> {suggestedFixes.length}
-              </p>
+            <div className="text-xs text-yellow-700 dark:text-yellow-300 space-y-1 font-mono">
+              <p>Path: {pathname}</p>
+              <p>Internal Link: {isInternalLink ? "Yes" : "No"}</p>
+              <p>Suggested Fixes: {suggestedFixes.length}</p>
             </div>
           </div>
         )}
-
-        {/* Background decorative elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-          <div className="absolute top-3/4 left-1/2 w-48 h-48 bg-pink-500/10 rounded-full blur-3xl animate-pulse delay-500"></div>
-        </div>
       </div>
     </div>
   );

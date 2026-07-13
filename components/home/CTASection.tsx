@@ -23,7 +23,7 @@ const CTASection = () => {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
             <Link
-              href="/demo"
+              href="/projects"
               className="group relative px-8 py-4 bg-white text-blue-600 font-bold rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl"
             >
               <span className="relative z-10">Start Free Trial</span>
@@ -31,7 +31,7 @@ const CTASection = () => {
             </Link>
 
             <Link
-              href="/contact"
+              href="/contact/contact"
               className="px-8 py-4 border-2 border-white/30 hover:border-white/50 text-white font-semibold rounded-xl backdrop-blur-sm transition-all duration-300 transform hover:scale-105"
             >
               Schedule a Demo

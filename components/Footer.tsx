@@ -74,7 +74,7 @@ const Footer = () => {
     {
       id: "facebook",
       name: "Facebook",
-      href: "https://facebook.com/hypasoftware",
+      href: "https://www.facebook.com/profile.php?id=100088668729558",
       icon: (props) => (
         <svg fill="currentColor" viewBox="0 0 24 24" {...props}>
           <path
@@ -98,7 +98,7 @@ const Footer = () => {
     {
       id: "linkedin",
       name: "LinkedIn",
-      href: "https://linkedin.com/company/hypasoftware",
+      href: "https://www.linkedin.com/company/hypasoftware",
       icon: (props) => (
         <svg fill="currentColor" viewBox="0 0 24 24" {...props}>
           <path
