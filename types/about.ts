@@ -1,4 +1,6 @@
 // types/about.ts
+import { LucideIcon } from "lucide-react";
+
 export interface TeamMember {
   id: string;
   name: string;

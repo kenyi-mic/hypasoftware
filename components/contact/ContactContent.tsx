@@ -6,43 +6,39 @@ import PageHeader from "@/components/shared/PageHeader";
 import ContactForm from "./ContactForm";
 import ContactInfo from "./ContactInfo";
 import OfficeMap from "./OfficeMap";
+import { FaPhone, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
 import type { ContactFormData } from "@/types/contact";
 
 const ContactContent = (): React.ReactElement => {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submitStatus, setSubmitStatus] = useState<
+    "idle" | "success" | "error"
+  >("idle");
 
   const handleSubmit = async (formData: ContactFormData): Promise<void> => {
     setIsSubmitting(true);
+    setSubmitStatus("idle");
 
     try {
-      // Simulate API call with proper typing
+      // Simulate API call
       await new Promise<void>((resolve) => setTimeout(resolve, 2000));
       console.log("Form submitted:", formData);
 
-      // Here you would typically send to your backend
       // Example with fetch:
       /*
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
       
-      if (!response.ok) {
-        throw new Error('Failed to submit form');
-      }
+      if (!response.ok) throw new Error('Failed to submit form');
       */
 
-      alert("Thank you for your message! We'll get back to you soon.");
+      setSubmitStatus("success");
     } catch (error: unknown) {
       console.error("Error submitting form:", error);
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Sorry, there was an error sending your message. Please try again.";
-      alert(errorMessage);
+      setSubmitStatus("error");
     } finally {
       setIsSubmitting(false);
     }
@@ -50,81 +46,30 @@ const ContactContent = (): React.ReactElement => {
 
   const contactMethods = [
     {
-      icon: (
-        <svg
-          className="w-8 h-8 text-blue-600"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-          />
-        </svg>
-      ),
+      icon: FaPhone,
       title: "Call Us",
-      details: "+211 912 345 678",
+      details: "+211 928 973 996",
       description: "Mon-Fri, 8AM-6PM EAT",
-      bgColor: "bg-blue-100",
+      gradient: "from-blue-500 to-cyan-500",
     },
     {
-      icon: (
-        <svg
-          className="w-8 h-8 text-green-600"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-          />
-        </svg>
-      ),
+      icon: FaEnvelope,
       title: "Email Us",
       details: "info@hypasoftware.com",
       description: "We respond within 24 hours",
-      bgColor: "bg-green-100",
+      gradient: "from-green-500 to-emerald-500",
     },
     {
-      icon: (
-        <svg
-          className="w-8 h-8 text-purple-600"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-          />
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-          />
-        </svg>
-      ),
+      icon: FaMapMarkerAlt,
       title: "Visit Us",
       details: "Tongping, Juba",
       description: "Near American Residence",
-      bgColor: "bg-purple-100",
+      gradient: "from-purple-500 to-pink-500",
     },
-  ] as const;
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white dark:bg-gray-950">
       <PageHeader
         badge="Get In Touch"
         title="Contact Us"
@@ -133,25 +78,87 @@ const ContactContent = (): React.ReactElement => {
       />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        {/* Contact Methods Cards */}
+        <div className="grid md:grid-cols-3 gap-6 mb-16">
+          {contactMethods.map((method, index) => {
+            const IconComponent = method.icon;
+            return (
+              <div
+                key={index}
+                className="group relative bg-gray-50 dark:bg-gray-900 rounded-2xl p-8 text-center hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-gray-200 dark:border-gray-800"
+              >
+                <div
+                  className={`w-16 h-16 bg-gradient-to-br ${method.gradient} rounded-2xl flex items-center justify-center mb-4 mx-auto shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                >
+                  <IconComponent className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                  {method.title}
+                </h3>
+                <p className="text-gray-900 dark:text-white font-semibold mb-1">
+                  {method.details}
+                </p>
+                <p className="text-gray-500 dark:text-gray-400 text-sm">
+                  {method.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 mb-16">
           {/* Contact Form */}
           <div className="lg:col-span-2">
-            <div
-              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 lg:p-8"
-              role="region"
-              aria-labelledby="contact-form-heading"
-            >
-              <h2
-                id="contact-form-heading"
-                className="text-2xl font-bold text-gray-900 mb-2"
-              >
+            <div className="bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 lg:p-8">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                 Send us a Message
               </h2>
-              <p className="text-gray-600 mb-8">
+              <p className="text-gray-600 dark:text-gray-400 mb-8">
                 Fill out the form below and our team will get back to you within
                 24 hours.
               </p>
+
+              {/* Success Message */}
+              {submitStatus === "success" && (
+                <div className="mb-6 p-4 bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-800 rounded-xl text-green-700 dark:text-green-300 flex items-center gap-3">
+                  <svg
+                    className="w-5 h-5 flex-shrink-0"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  <span className="font-medium">
+                    Thank you for your message! We&apos;ll get back to you soon.
+                  </span>
+                </div>
+              )}
+
+              {/* Error Message */}
+              {submitStatus === "error" && (
+                <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 flex items-center gap-3">
+                  <svg
+                    className="w-5 h-5 flex-shrink-0"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  <span className="font-medium">
+                    Sorry, there was an error sending your message. Please try
+                    again.
+                  </span>
+                </div>
+              )}
 
               <ContactForm
                 onSubmit={handleSubmit}
@@ -160,49 +167,14 @@ const ContactContent = (): React.ReactElement => {
             </div>
           </div>
 
-          {/* Contact Information */}
-          <div className="space-y-6 lg:space-y-8">
+          {/* Contact Information Sidebar */}
+          <div>
             <ContactInfo />
           </div>
         </div>
 
-        {/* Office Location Map */}
-        <div className="mt-12 lg:mt-16">
-          <OfficeMap />
-        </div>
-
-        {/* Additional Contact Options */}
-        <section
-          className="mt-12 lg:mt-16"
-          aria-labelledby="contact-methods-heading"
-        >
-          <h2 id="contact-methods-heading" className="sr-only">
-            Additional Contact Methods
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            {contactMethods.map((method, index) => (
-              <div
-                key={index}
-                className="text-center p-6 bg-white rounded-2xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-300"
-              >
-                <div
-                  className={`w-16 h-16 ${method.bgColor} rounded-2xl flex items-center justify-center mb-4 mx-auto`}
-                  aria-hidden="true"
-                >
-                  {method.icon}
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  {method.title}
-                </h3>
-                <p className="text-gray-600 font-medium">{method.details}</p>
-                <p className="text-gray-500 text-sm mt-1">
-                  {method.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+        {/* Office Map */}
+        <OfficeMap />
       </div>
     </div>
   );

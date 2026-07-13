@@ -157,7 +157,7 @@ const BlogContent = () => {
         (post) =>
           post.title.toLowerCase().includes(searchLower) ||
           post.excerpt.toLowerCase().includes(searchLower) ||
-          post.tags.some((tag) => tag.toLowerCase().includes(searchLower))
+          post.tags.some((tag) => tag.toLowerCase().includes(searchLower)),
       );
     }
 
@@ -167,11 +167,10 @@ const BlogContent = () => {
         filtered.sort(
           (a, b) =>
             new Date(a.publishedAt).getTime() -
-            new Date(b.publishedAt).getTime()
+            new Date(b.publishedAt).getTime(),
         );
         break;
       case "popular":
-        // For now, using readTime as popularity proxy - replace with actual views/likes
         filtered.sort((a, b) => b.readTime - a.readTime);
         break;
       case "newest":
@@ -179,7 +178,7 @@ const BlogContent = () => {
         filtered.sort(
           (a, b) =>
             new Date(b.publishedAt).getTime() -
-            new Date(a.publishedAt).getTime()
+            new Date(a.publishedAt).getTime(),
         );
         break;
     }
@@ -190,13 +189,13 @@ const BlogContent = () => {
   const featuredPost = blogPosts.find((post) => post.featured);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white dark:bg-gray-950">
       <BlogHeader />
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Main Content */}
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <BlogFilters
               filters={filters}
               onFiltersChange={setFilters}
@@ -209,10 +208,12 @@ const BlogContent = () => {
 
           {/* Sidebar */}
           <div className="lg:w-80 flex-shrink-0">
-            <BlogSidebar
-              categories={categories}
-              popularPosts={blogPosts.slice(0, 3)}
-            />
+            <div className="sticky top-8">
+              <BlogSidebar
+                categories={categories}
+                popularPosts={blogPosts.slice(0, 3)}
+              />
+            </div>
           </div>
         </div>
       </div>

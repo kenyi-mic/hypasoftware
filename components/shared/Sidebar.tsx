@@ -1,6 +1,17 @@
 // components/shared/Sidebar.tsx
 import Link from "next/link";
 import { ReactNode } from "react";
+import {
+  FaEnvelope,
+  FaChartBar,
+  FaTags,
+  FaRocket,
+  FaHandshake,
+  FaChevronRight,
+  FaList,
+  FaPaperPlane,
+} from "react-icons/fa";
+import { HiArrowRight } from "react-icons/hi";
 
 // Type definitions
 interface NewsletterContent {
@@ -13,6 +24,7 @@ interface NewsletterContent {
 interface StatsItem {
   label: string;
   value: string | number;
+  icon?: React.ComponentType<{ className?: string }>;
 }
 
 interface StatsContent {
@@ -23,6 +35,8 @@ interface StatsContent {
 interface CategoryItem {
   name: string;
   count: number;
+  color?: string;
+  icon?: React.ComponentType<{ className?: string }>;
 }
 
 interface CategoriesContent {
@@ -40,6 +54,7 @@ interface CTAContent {
   description: string;
   buttonText: string;
   buttonLink: string;
+  icon?: React.ComponentType<{ className?: string }>;
 }
 
 interface PartnersContent {
@@ -61,49 +76,57 @@ interface SidebarProps {
 
 // Individual section components for better separation
 const NewsletterSection = ({ content }: { content: NewsletterContent }) => (
-  <div className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl p-6 text-white">
-    <h3 className="font-bold text-lg mb-3">{content.title}</h3>
-    <p className="text-blue-100 text-sm mb-4">{content.description}</p>
-    <form className="space-y-3">
-      <input
-        type="email"
-        placeholder={content.placeholder}
-        className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-white/50"
-        required
-      />
-      <button
-        type="submit"
-        className="w-full px-4 py-3 bg-white text-blue-600 font-medium rounded-lg hover:bg-gray-100 transition-colors"
-      >
-        {content.buttonText}
-      </button>
-    </form>
-  </div>
-);
+  <div className="relative bg-gradient-to-br from-blue-600 via-purple-600 to-blue-700 rounded-2xl p-6 text-white overflow-hidden">
+    <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
+    <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
 
-const StatsSection = ({ content }: { content: StatsContent }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-    <h3 className="font-bold text-gray-900 mb-4">{content.title}</h3>
-    <div className="space-y-3">
-      {content.items.map((item, index) => (
-        <div key={index} className="flex justify-between items-center">
-          <span className="text-gray-600">{item.label}</span>
-          <span className="font-bold text-gray-900">{item.value}</span>
-        </div>
-      ))}
+    <div className="relative">
+      <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mb-4">
+        <FaEnvelope className="w-5 h-5 text-white" />
+      </div>
+      <h3 className="font-bold text-lg mb-2">{content.title}</h3>
+      <p className="text-blue-100 text-sm mb-4 leading-relaxed">
+        {content.description}
+      </p>
+      <div className="space-y-2">
+        <input
+          type="email"
+          placeholder={content.placeholder}
+          className="w-full px-4 py-2.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl text-white placeholder-blue-200 text-sm focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-transparent transition-all"
+          required
+        />
+        <button
+          type="submit"
+          className="w-full px-4 py-2.5 bg-white text-blue-600 font-semibold rounded-xl hover:shadow-lg hover:shadow-white/20 transition-all duration-300 text-sm flex items-center justify-center gap-2 group"
+        >
+          {content.buttonText}
+          <FaPaperPlane className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+        </button>
+      </div>
     </div>
   </div>
 );
 
-const CategoriesSection = ({ content }: { content: CategoriesContent }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-    <h3 className="font-bold text-gray-900 mb-4">{content.title}</h3>
-    <div className="space-y-2">
+const StatsSection = ({ content }: { content: StatsContent }) => (
+  <div className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
+    <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+      <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+        <FaChartBar className="w-4 h-4 text-white" />
+      </div>
+      {content.title}
+    </h3>
+    <div className="space-y-3">
       {content.items.map((item, index) => (
-        <div key={index} className="flex items-center justify-between py-2">
-          <span className="text-gray-700">{item.name}</span>
-          <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded">
-            {item.count}
+        <div
+          key={index}
+          className="flex justify-between items-center py-2.5 px-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors group"
+        >
+          <span className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-2">
+            {item.icon && <item.icon className="w-4 h-4 text-blue-500" />}
+            {item.label}
+          </span>
+          <span className="font-bold text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full text-sm group-hover:bg-blue-100 dark:group-hover:bg-blue-950/50 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            {item.value}
           </span>
         </div>
       ))}
@@ -111,14 +134,57 @@ const CategoriesSection = ({ content }: { content: CategoriesContent }) => (
   </div>
 );
 
+const CategoriesSection = ({ content }: { content: CategoriesContent }) => (
+  <div className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
+    <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+      <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+        <FaList className="w-4 h-4 text-white" />
+      </div>
+      {content.title}
+    </h3>
+    <div className="space-y-1">
+      {content.items.map((item, index) => (
+        <Link
+          key={index}
+          href={`/blog?category=${item.name.toLowerCase()}`}
+          className="flex items-center justify-between py-2.5 px-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-900 transition-all group"
+        >
+          <div className="flex items-center gap-3">
+            {item.icon ? (
+              <item.icon className="w-4 h-4 text-blue-500" />
+            ) : (
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  item.color || "bg-blue-500"
+                }`}
+              />
+            )}
+            <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              {item.name}
+            </span>
+          </div>
+          <span className="px-2.5 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs font-medium rounded-full group-hover:bg-blue-100 dark:group-hover:bg-blue-950/50 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            {item.count}
+          </span>
+        </Link>
+      ))}
+    </div>
+  </div>
+);
+
 const TagsSection = ({ content }: { content: TagsContent }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-    <h3 className="font-bold text-gray-900 mb-4">{content.title}</h3>
+  <div className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
+    <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+      <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+        <FaTags className="w-4 h-4 text-white" />
+      </div>
+      {content.title}
+    </h3>
     <div className="flex flex-wrap gap-2">
       {content.items.map((tag, index) => (
         <span
           key={index}
-          className="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full hover:bg-blue-100 hover:text-blue-700 transition-colors cursor-pointer"
+          className="px-3 py-1.5 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 text-gray-700 dark:text-gray-300 text-sm rounded-full border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700 hover:from-blue-50 hover:to-purple-50 dark:hover:from-blue-950/50 dark:hover:to-purple-950/50 hover:text-blue-600 dark:hover:text-blue-400 transition-all cursor-pointer"
         >
           {tag}
         </span>
@@ -128,24 +194,50 @@ const TagsSection = ({ content }: { content: TagsContent }) => (
 );
 
 const CTASection = ({ content }: { content: CTAContent }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-    <h3 className="font-bold text-gray-900 mb-3">{content.title}</h3>
-    <p className="text-gray-600 text-sm mb-4">{content.description}</p>
-    <Link
-      href={content.buttonLink}
-      className="block w-full text-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
-    >
-      {content.buttonText}
-    </Link>
+  <div className="relative bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl p-6 text-white overflow-hidden group">
+    <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
+    <div className="absolute bottom-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500" />
+
+    <div className="relative">
+      <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mb-4">
+        {content.icon ? (
+          <content.icon className="w-5 h-5 text-white" />
+        ) : (
+          <FaRocket className="w-5 h-5 text-white" />
+        )}
+      </div>
+      <h3 className="font-bold text-lg mb-2">{content.title}</h3>
+      <p className="text-blue-100 text-sm mb-4 leading-relaxed">
+        {content.description}
+      </p>
+      <Link
+        href={content.buttonLink}
+        className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-blue-600 font-semibold rounded-xl hover:shadow-xl hover:shadow-white/20 transition-all duration-300 text-sm group/btn"
+      >
+        {content.buttonText}
+        <HiArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
+      </Link>
+    </div>
   </div>
 );
 
 const PartnersSection = ({ content }: { content: PartnersContent }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-    <h3 className="font-bold text-gray-900 mb-4">{content.title}</h3>
-    <div className="space-y-2 text-sm text-gray-600">
+  <div className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
+    <h3 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+      <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+        <FaHandshake className="w-4 h-4 text-white" />
+      </div>
+      {content.title}
+    </h3>
+    <div className="space-y-2">
       {content.items.map((partner, index) => (
-        <div key={index}>{partner}</div>
+        <div
+          key={index}
+          className="flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors text-sm text-gray-600 dark:text-gray-400"
+        >
+          <FaChevronRight className="w-3 h-3 text-blue-500 flex-shrink-0" />
+          {partner}
+        </div>
       ))}
     </div>
   </div>
@@ -174,7 +266,6 @@ const Sidebar = ({ sections }: SidebarProps): ReactNode => {
         return <PartnersSection content={section.content} />;
 
       default:
-        // Exhaustiveness check - this will cause a TypeScript error if we forget a case
         const _exhaustiveCheck: never = section;
         return null;
     }

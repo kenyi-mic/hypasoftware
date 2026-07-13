@@ -2,6 +2,16 @@
 "use client";
 
 import { useState } from "react";
+import {
+  FaUser,
+  FaEnvelope,
+  FaTag,
+  FaExclamationTriangle,
+  FaFileAlt,
+  FaPaperPlane,
+  FaSpinner,
+  FaCheckCircle,
+} from "react-icons/fa";
 
 interface SupportFormData {
   name: string;
@@ -10,7 +20,6 @@ interface SupportFormData {
   priority: "low" | "medium" | "high" | "urgent";
   topic: string;
   description: string;
-  attachments?: FileList;
 }
 
 const SupportForm = () => {
@@ -23,39 +32,27 @@ const SupportForm = () => {
     description: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<
+    "idle" | "success" | "error"
+  >("idle");
 
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    >,
   ) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData((prev) => ({
-      ...prev,
-      attachments: e.target.files || undefined,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitStatus("idle");
 
     try {
-      // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 2000));
-      console.log("Support ticket submitted:", formData);
-      alert(
-        "Support ticket created successfully! We'll get back to you within 2 hours."
-      );
-
-      // Reset form
+      setSubmitStatus("success");
       setFormData({
         name: "",
         email: "",
@@ -64,11 +61,8 @@ const SupportForm = () => {
         topic: "",
         description: "",
       });
-    } catch (error) {
-      console.error("Error submitting support ticket:", error);
-      alert(
-        "Sorry, there was an error creating your support ticket. Please try again."
-      );
+    } catch {
+      setSubmitStatus("error");
     } finally {
       setIsSubmitting(false);
     }
@@ -84,248 +78,192 @@ const SupportForm = () => {
     "Other",
   ];
 
-  const priorityColors = {
-    low: "text-green-600 bg-green-100",
-    medium: "text-yellow-600 bg-yellow-100",
-    high: "text-orange-600 bg-orange-100",
-    urgent: "text-red-600 bg-red-100",
+  const priorityInfo = {
+    low: {
+      label: "Low",
+      response: "24 hours",
+      gradient: "from-green-500 to-emerald-500",
+    },
+    medium: {
+      label: "Medium",
+      response: "4 hours",
+      gradient: "from-yellow-500 to-orange-500",
+    },
+    high: {
+      label: "High",
+      response: "2 hours",
+      gradient: "from-orange-500 to-red-500",
+    },
+    urgent: {
+      label: "Urgent",
+      response: "1 hour",
+      gradient: "from-red-500 to-rose-500",
+    },
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 sticky top-6">
-      <h2 className="text-2xl font-bold text-gray-900 mb-2">
-        Submit a Support Ticket
+    <div className="bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 lg:p-8 sticky top-6">
+      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+        <FaFileAlt className="w-6 h-6 text-blue-500" />
+        Submit a Ticket
       </h2>
-      <p className="text-gray-600 mb-6">
-        Can&apos;t find the answer? Our support team will help you within 2
-        hours.
+      <p className="text-gray-600 dark:text-gray-400 mb-6">
+        Can&apos;t find the answer? Our support team will help you within hours.
       </p>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Name & Email */}
-        <div className="grid grid-cols-1 gap-4">
-          <div>
-            <label
-              htmlFor="name"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
-              Full Name *
-            </label>
+      {submitStatus === "success" && (
+        <div className="mb-6 p-4 bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-800 rounded-xl text-green-700 dark:text-green-300 flex items-center gap-3">
+          <FaCheckCircle className="w-5 h-5" />
+          <span className="font-medium">
+            Ticket created! We&apos;ll get back to you soon.
+          </span>
+        </div>
+      )}
+
+      {submitStatus === "error" && (
+        <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-300 flex items-center gap-3">
+          <FaExclamationTriangle className="w-5 h-5" />
+          <span className="font-medium">
+            Error creating ticket. Please try again.
+          </span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Full Name *
+          </label>
+          <div className="relative">
+            <FaUser className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
-              id="name"
               name="name"
               value={formData.name}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               placeholder="Your full name"
             />
           </div>
+        </div>
 
-          <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
-              Email Address *
-            </label>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Email *
+          </label>
+          <div className="relative">
+            <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="email"
-              id="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               placeholder="your.email@example.com"
             />
           </div>
         </div>
 
-        {/* Topic & Priority */}
-        <div className="grid grid-cols-1 gap-4">
-          <div>
-            <label
-              htmlFor="topic"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
-              Issue Topic *
-            </label>
-            <select
-              id="topic"
-              name="topic"
-              value={formData.topic}
-              onChange={handleChange}
-              required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            >
-              <option value="">Select a topic</option>
-              {supportTopics.map((topic) => (
-                <option key={topic} value={topic}>
-                  {topic}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="priority"
-              className="block text-sm font-medium text-gray-700 mb-2"
-            >
-              Priority Level *
-            </label>
-            <select
-              id="priority"
-              name="priority"
-              value={formData.priority}
-              onChange={handleChange}
-              required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            >
-              <option value="low">Low - General question</option>
-              <option value="medium">Medium - Feature not working</option>
-              <option value="high">High - System performance issue</option>
-              <option value="urgent">
-                Urgent - System down/critical error
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Topic *
+          </label>
+          <select
+            name="topic"
+            value={formData.topic}
+            onChange={handleChange}
+            required
+            className="w-full px-4 py-2.5 bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          >
+            <option value="">Select a topic</option>
+            {supportTopics.map((topic) => (
+              <option key={topic} value={topic}>
+                {topic}
               </option>
-            </select>
-            <p
-              className={`text-xs mt-1 px-2 py-1 rounded ${
-                priorityColors[formData.priority]
-              }`}
-            >
-              {formData.priority.charAt(0).toUpperCase() +
-                formData.priority.slice(1)}{" "}
-              priority -{" "}
-              {formData.priority === "low"
-                ? "Response within 24 hours"
-                : formData.priority === "medium"
-                ? "Response within 4 hours"
-                : formData.priority === "high"
-                ? "Response within 2 hours"
-                : "Response within 1 hour"}
-            </p>
-          </div>
+            ))}
+          </select>
         </div>
 
-        {/* Subject */}
         <div>
-          <label
-            htmlFor="subject"
-            className="block text-sm font-medium text-gray-700 mb-2"
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Priority *
+          </label>
+          <select
+            name="priority"
+            value={formData.priority}
+            onChange={handleChange}
+            required
+            className="w-full px-4 py-2.5 bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
           >
+            {Object.entries(priorityInfo).map(([key, info]) => (
+              <option key={key} value={key}>
+                {info.label} - Response within {info.response}
+              </option>
+            ))}
+          </select>
+          <span
+            className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full bg-gradient-to-r ${priorityInfo[formData.priority].gradient} text-white`}
+          >
+            Response within {priorityInfo[formData.priority].response}
+          </span>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Subject *
           </label>
           <input
             type="text"
-            id="subject"
             name="subject"
             value={formData.subject}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            className="w-full px-4 py-2.5 bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
             placeholder="Brief description of your issue"
           />
         </div>
 
-        {/* Description */}
         <div>
-          <label
-            htmlFor="description"
-            className="block text-sm font-medium text-gray-700 mb-2"
-          >
-            Detailed Description *
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Description *
           </label>
           <textarea
-            id="description"
             name="description"
             value={formData.description}
             onChange={handleChange}
             required
-            rows={6}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-vertical"
-            placeholder="Please describe your issue in detail. Include steps to reproduce, error messages, and what you were trying to accomplish."
+            rows={4}
+            className="w-full px-4 py-2.5 bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-vertical"
+            placeholder="Describe your issue in detail..."
           />
         </div>
 
-        {/* Attachments */}
-        <div>
-          <label
-            htmlFor="attachments"
-            className="block text-sm font-medium text-gray-700 mb-2"
-          >
-            Attachments (Optional)
-          </label>
-          <input
-            type="file"
-            id="attachments"
-            name="attachments"
-            onChange={handleFileChange}
-            multiple
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-          />
-          <p className="text-xs text-gray-500 mt-1">
-            You can attach screenshots, error logs, or documents (max 10MB
-            total)
-          </p>
-        </div>
-
-        {/* Submit Button */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full px-6 py-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+          className="w-full px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-blue-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-2"
         >
           {isSubmitting ? (
             <>
-              <svg
-                className="animate-spin h-5 w-5 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                />
-              </svg>
-              Creating Support Ticket...
+              <FaSpinner className="w-5 h-5 animate-spin" />
+              Submitting...
             </>
           ) : (
             <>
-              Submit Support Ticket
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-                />
-              </svg>
+              <FaPaperPlane className="w-5 h-5" />
+              Submit Ticket
             </>
           )}
         </button>
 
-        {/* Support Info */}
-        <div className="text-center text-sm text-gray-500">
-          <p>📞 Emergency support: +211 912 345 678</p>
-          <p>⏰ Support hours: 24/7 for urgent issues</p>
-        </div>
+        <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+          Emergency? Call{" "}
+          <strong className="text-blue-600 dark:text-blue-400">
+            +211 928 973 996
+          </strong>
+        </p>
       </form>
     </div>
   );

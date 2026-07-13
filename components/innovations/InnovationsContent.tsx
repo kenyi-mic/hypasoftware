@@ -7,6 +7,19 @@ import PageHeader from "@/components/shared/PageHeader";
 import Sidebar from "@/components/shared/Sidebar";
 import InnovationsFilters from "./InnovationsFilters";
 import InnovationsGrid from "./InnovationsGrid";
+import {
+  FaRocket,
+  FaRobot,
+  FaMobileAlt,
+  FaChartBar,
+  FaCogs,
+  FaBolt,
+  FaFlask,
+  FaCode,
+  FaMicrochip,
+  FaBrain,
+} from "react-icons/fa";
+import { MdScience, MdDeveloperMode } from "react-icons/md";
 
 const InnovationsContent = () => {
   const [activeCategory, setActiveCategory] = useState<string>("all");
@@ -42,7 +55,6 @@ const InnovationsContent = () => {
       githubUrl: "https://github.com/hypasoftware/adaptive-learning",
       demoUrl: "/demo/adaptive-learning",
     },
-    // Add other innovations here...
   ];
 
   const categories: InnovationCategory[] = [
@@ -50,78 +62,85 @@ const InnovationsContent = () => {
       id: "all",
       name: "All Innovations",
       description: "Complete portfolio of R&D projects",
-      icon: "🚀",
+      icon: FaRocket,
       count: innovations.length,
-      color: "bg-blue-500",
+      color: "from-blue-500 to-cyan-500",
     },
     {
       id: "ai",
       name: "Artificial Intelligence",
       description: "ML and AI-driven solutions",
-      icon: "🤖",
+      icon: FaBrain,
       count: 2,
-      color: "bg-purple-500",
+      color: "from-purple-500 to-pink-500",
     },
     {
       id: "mobile",
       name: "Mobile Technology",
       description: "Mobile-first applications",
-      icon: "📱",
+      icon: FaMobileAlt,
       count: 1,
-      color: "bg-green-500",
+      color: "from-green-500 to-emerald-500",
     },
     {
       id: "analytics",
       name: "Data Analytics",
       description: "Insights and visualization",
-      icon: "📊",
+      icon: FaChartBar,
       count: 1,
-      color: "bg-orange-500",
+      color: "from-orange-500 to-red-500",
     },
     {
       id: "platform",
       name: "Platform Solutions",
       description: "Core platform features",
-      icon: "🛠️",
+      icon: FaCogs,
       count: 1,
-      color: "bg-red-500",
+      color: "from-red-500 to-rose-500",
     },
     {
       id: "infrastructure",
       name: "Infrastructure",
       description: "Backend and architecture",
-      icon: "⚡",
+      icon: FaBolt,
       count: 1,
-      color: "bg-indigo-500",
+      color: "from-indigo-500 to-violet-500",
     },
   ];
 
   const statusOptions = [
-    { id: "all", name: "All Status", color: "bg-gray-500" },
-    { id: "research", name: "Research", color: "bg-yellow-500" },
-    { id: "development", name: "Development", color: "bg-blue-500" },
-    { id: "beta", name: "Beta Testing", color: "bg-purple-500" },
-    { id: "launched", name: "Launched", color: "bg-green-500" },
+    { id: "all", name: "All Status", color: "bg-gray-500", icon: FaRocket },
+    { id: "research", name: "Research", color: "bg-yellow-500", icon: FaFlask },
+    {
+      id: "development",
+      name: "Development",
+      color: "bg-blue-500",
+      icon: FaCode,
+    },
+    {
+      id: "beta",
+      name: "Beta Testing",
+      color: "bg-purple-500",
+      icon: MdScience,
+    },
+    { id: "launched", name: "Launched", color: "bg-green-500", icon: FaRocket },
   ];
 
   const filteredInnovations = useMemo(() => {
     let filtered = [...innovations];
 
-    // Filter by category
     if (activeCategory !== "all") {
       filtered = filtered.filter(
-        (innovation) => innovation.category === activeCategory
+        (innovation) => innovation.category === activeCategory,
       );
     }
 
-    // Filter by status
     if (statusFilter !== "all") {
       filtered = filtered.filter(
-        (innovation) => innovation.status === statusFilter
+        (innovation) => innovation.status === statusFilter,
       );
     }
 
-    // Filter by search
     if (searchQuery) {
       const searchLower = searchQuery.toLowerCase();
       filtered = filtered.filter(
@@ -129,18 +148,17 @@ const InnovationsContent = () => {
           innovation.title.toLowerCase().includes(searchLower) ||
           innovation.excerpt.toLowerCase().includes(searchLower) ||
           innovation.technologies.some((tech) =>
-            tech.toLowerCase().includes(searchLower)
-          )
+            tech.toLowerCase().includes(searchLower),
+          ),
       );
     }
 
-    // Sort innovations
     switch (sortOption) {
       case "oldest":
         filtered.sort(
           (a, b) =>
             new Date(a.timeline.start).getTime() -
-            new Date(b.timeline.start).getTime()
+            new Date(b.timeline.start).getTime(),
         );
         break;
       case "featured":
@@ -158,7 +176,7 @@ const InnovationsContent = () => {
         filtered.sort(
           (a, b) =>
             new Date(b.timeline.start).getTime() -
-            new Date(a.timeline.start).getTime()
+            new Date(a.timeline.start).getTime(),
         );
         break;
     }
@@ -167,10 +185,10 @@ const InnovationsContent = () => {
   }, [activeCategory, statusFilter, searchQuery, sortOption, innovations]);
 
   const featuredInnovations = filteredInnovations.filter(
-    (innovation) => innovation.featured
+    (innovation) => innovation.featured,
   );
   const regularInnovations = filteredInnovations.filter(
-    (innovation) => !innovation.featured
+    (innovation) => !innovation.featured,
   );
 
   const sidebarSections = [
@@ -227,7 +245,7 @@ const InnovationsContent = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white dark:bg-gray-950">
       <PageHeader
         badge="Research & Development"
         title="Innovation Lab"
@@ -243,7 +261,7 @@ const InnovationsContent = () => {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Main Content */}
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <InnovationsFilters
               activeCategory={activeCategory}
               onCategoryChange={setActiveCategory}
@@ -266,7 +284,9 @@ const InnovationsContent = () => {
 
           {/* Sidebar */}
           <div className="lg:w-80 flex-shrink-0">
-            <Sidebar sections={sidebarSections} />
+            <div className="sticky top-8">
+              <Sidebar sections={sidebarSections} />
+            </div>
           </div>
         </div>
       </div>

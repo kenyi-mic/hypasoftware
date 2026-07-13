@@ -1,9 +1,10 @@
 // components/blog/BlogFilters.tsx
-import { BlogCategory, BlogFiltersType as FiltersType } from "@/types/blog";
+import { BlogFiltersType, BlogCategory } from "@/types/blog";
+import { FaSearch, FaTimes, FaSortAmountDown } from "react-icons/fa";
 
 interface BlogFiltersProps {
-  filters: FiltersType;
-  onFiltersChange: (filters: FiltersType) => void;
+  filters: BlogFiltersType;
+  onFiltersChange: (filters: BlogFiltersType) => void;
   categories: BlogCategory[];
   totalPosts: number;
 }
@@ -14,67 +15,44 @@ const BlogFilters = ({
   categories,
   totalPosts,
 }: BlogFiltersProps) => {
-  const handleCategoryChange = (categoryId: string) => {
-    onFiltersChange({ ...filters, category: categoryId });
-  };
-
-  const handleSearchChange = (search: string) => {
-    onFiltersChange({ ...filters, search });
-  };
-
-  const handleSortChange = (sort: FiltersType["sort"]) => {
-    onFiltersChange({ ...filters, sort });
-  };
-
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        {/* Search Input */}
-        <div className="flex-1 max-w-md">
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search articles..."
-              value={filters.search}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            />
-            <svg
-              className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+    <div className="mb-8 space-y-6">
+      {/* Search and Sort Bar */}
+      <div className="flex flex-col sm:flex-row gap-4">
+        {/* Search */}
+        <div className="relative flex-1">
+          <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search articles..."
+            value={filters.search}
+            onChange={(e) =>
+              onFiltersChange({ ...filters, search: e.target.value })
+            }
+            className="w-full pl-12 pr-12 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          />
+          {filters.search && (
+            <button
+              onClick={() => onFiltersChange({ ...filters, search: "" })}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-              />
-            </svg>
-          </div>
+              <FaTimes className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
-        {/* Results Count */}
-        <div className="text-sm text-gray-600">
-          {totalPosts} {totalPosts === 1 ? "article" : "articles"} found
-        </div>
-
-        {/* Sort Dropdown */}
-        <div className="flex items-center gap-4">
-          <label
-            htmlFor="sort"
-            className="text-sm font-medium text-gray-700 whitespace-nowrap"
-          >
-            Sort by:
-          </label>
+        {/* Sort */}
+        <div className="relative">
+          <FaSortAmountDown className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <select
-            id="sort"
             value={filters.sort}
             onChange={(e) =>
-              handleSortChange(e.target.value as FiltersType["sort"])
+              onFiltersChange({
+                ...filters,
+                sort: e.target.value as BlogFiltersType["sort"],
+              })
             }
-            className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            className="pl-10 pr-8 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl text-gray-900 dark:text-white appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
@@ -83,32 +61,38 @@ const BlogFilters = ({
         </div>
       </div>
 
-      {/* Category Filters */}
-      <div className="mt-6 pt-6 border-t border-gray-200">
-        <div className="flex flex-wrap gap-2">
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => handleCategoryChange(category.id)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+      {/* Category Pills */}
+      <div className="flex flex-wrap gap-2">
+        {categories.map((category) => (
+          <button
+            key={category.id}
+            onClick={() =>
+              onFiltersChange({ ...filters, category: category.id })
+            }
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
+              filters.category === category.id
+                ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg"
+                : "bg-gray-50 dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800"
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${category.color}`} />
+            {category.name}
+            <span
+              className={`px-2 py-0.5 rounded-full text-xs ${
                 filters.category === category.id
-                  ? `${category.color} text-white shadow-md`
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  ? "bg-white/20 text-white"
+                  : "bg-gray-200 dark:bg-gray-800"
               }`}
             >
-              {category.name}
-              <span
-                className={`ml-2 px-1.5 py-0.5 rounded-full text-xs ${
-                  filters.category === category.id
-                    ? "bg-white/20 text-white"
-                    : "bg-gray-200 text-gray-600"
-                }`}
-              >
-                {category.count}
-              </span>
-            </button>
-          ))}
-        </div>
+              {category.count}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Results Count */}
+      <div className="text-sm text-gray-500 dark:text-gray-400">
+        Showing {totalPosts} {totalPosts === 1 ? "article" : "articles"}
       </div>
     </div>
   );

@@ -1,17 +1,18 @@
 // types/innovations.ts
+import { IconType } from "react-icons";
+
 export interface Innovation {
   id: string;
   title: string;
   excerpt: string;
   description: string;
-  category: "ai" | "platform" | "mobile" | "analytics" | "infrastructure";
+  category: string;
   status: "research" | "development" | "beta" | "launched";
   technologies: string[];
   team: string[];
   timeline: {
     start: string;
     estimatedCompletion?: string;
-    launched?: string;
   };
   impact: {
     schools: number;
@@ -23,14 +24,13 @@ export interface Innovation {
   featured: boolean;
   githubUrl?: string;
   demoUrl?: string;
-  documentationUrl?: string;
 }
 
 export interface InnovationCategory {
   id: string;
   name: string;
   description: string;
-  icon: string;
+  icon: IconType;
   count: number;
   color: string;
 }

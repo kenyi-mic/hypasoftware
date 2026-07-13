@@ -1,7 +1,18 @@
+// lib/data.ts
 import { TeamMember } from "@/types/about";
 import { SupportTopic } from "@/types/contact";
 import { Stat, Testimonial } from "@/types/home";
 import { NavItem } from "@/types/navigation";
+import {
+  FaHome,
+  FaInfoCircle,
+  FaUsers,
+  FaProjectDiagram,
+  FaNewspaper,
+  FaBlog,
+  FaFlask,
+  FaEnvelope,
+} from "react-icons/fa";
 
 export const navigationItems: NavItem[] = [
   {
@@ -17,7 +28,7 @@ export const navigationItems: NavItem[] = [
         id: "who-we-are",
         label: "Who We Are",
         href: "/about/who-we-are",
-        description: "Our story and mission",
+        description: "Our story, mission, and vision",
       },
       {
         id: "our-team",
@@ -35,14 +46,41 @@ export const navigationItems: NavItem[] = [
   {
     id: "news",
     label: "News",
-    href: "/news",
+    dropdown: [
+      {
+        id: "blog",
+        label: "Blog",
+        href: "/news/blog",
+        description: "Insights, stories, and educational content",
+      },
+      {
+        id: "innovations",
+        label: "Innovations",
+        href: "/news/innovations",
+        description: "R&D projects and cutting-edge technology",
+      },
+    ],
   },
   {
     id: "contact",
     label: "Contact",
-    href: "/contact",
+    dropdown: [
+      {
+        id: "contact-us",
+        label: "Contact Us",
+        href: "/contact/contact",
+        description: "Get in touch with our team",
+      },
+      {
+        id: "support",
+        label: "Support",
+        href: "/contact/support",
+        description: "Get help and technical support",
+      },
+    ],
   },
 ];
+
 export const knowledgeBase = {
   greetings: {
     patterns: [
@@ -226,13 +264,6 @@ export const knowledgeBase = {
   },
 };
 
-export type NavigationItem = {
-  name: string; // This property is required
-  href: string;
-  icon?: React.ComponentType;
-  children?: NavigationItem[];
-};
-
 export const teamMembers: TeamMember[] = [
   {
     id: "michael",
@@ -279,8 +310,8 @@ export const teamMembers: TeamMember[] = [
       email: "luka@hypasoftware.com",
     },
     expertise: [
-      "Managing the finance flow of the company",
-      "Business strategy",
+      "Financial Management",
+      "Business Strategy",
       "Business Administration",
     ],
   },
