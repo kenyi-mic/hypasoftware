@@ -1,7 +1,7 @@
 // app/not-found.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,7 +11,6 @@ import {
   FaArrowRight,
   FaExclamationTriangle,
   FaLightbulb,
-  FaChevronRight,
   FaRocket,
   FaProjectDiagram,
   FaInfoCircle,
@@ -22,25 +21,24 @@ import { HiArrowRight } from "react-icons/hi";
 
 const NotFoundPage = () => {
   const pathname = usePathname();
-  const [clickedLink, setClickedLink] = useState<string>("");
-  const [isInternalLink, setIsInternalLink] = useState<boolean>(true);
 
-  useEffect(() => {
-    setClickedLink(pathname);
+  // Derived values — computed directly during render, not via setState in an effect.
+  const clickedLink = pathname;
 
+  const isInternalLink = useMemo(() => {
     const commonExternalDomains = [".com", ".org", ".net", ".edu", ".gov"];
     const isLikelyExternal = commonExternalDomains.some((domain) =>
       pathname.toLowerCase().includes(domain),
     );
-    setIsInternalLink(!isLikelyExternal);
-
-    if (process.env.NODE_ENV === "development") {
-      console.warn(`404 Error: User attempted to access ${pathname}`);
-    }
+    return !isLikelyExternal;
   }, [pathname]);
 
-  const getSuggestedFixes = () => {
-    const fixes = [];
+  const suggestedFixes = useMemo(() => {
+    const fixes: {
+      type: string;
+      message: string;
+      correctPath: string;
+    }[] = [];
 
     if (pathname.includes("abot") || pathname.includes("abou")) {
       fixes.push({
@@ -99,10 +97,17 @@ const NotFoundPage = () => {
     }
 
     return fixes;
-  };
+  }, [pathname]);
 
-  const suggestedFixes = getSuggestedFixes();
   const hasSuggestedFixes = suggestedFixes.length > 0;
+
+  // This is a genuine side effect (logging to an external system: the console),
+  // so it stays in useEffect. It does not call setState.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "development") {
+      console.warn(`404 Error: User attempted to access ${pathname}`);
+    }
+  }, [pathname]);
 
   const popularPages = [
     {
