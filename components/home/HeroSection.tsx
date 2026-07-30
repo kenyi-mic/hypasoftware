@@ -163,13 +163,13 @@ const HeroSection = () => {
           >
             {/* Primary CTA */}
             <Link
-              href="/demo"
+              href="/contact/contact"
               onMouseEnter={() => setIsHovered("primary")}
               onMouseLeave={() => setIsHovered(null)}
               className="group relative inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold rounded-2xl transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/25 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-indigo-950"
             >
               <span className="relative z-10 flex items-center gap-2">
-                Get Started Free
+                Book Demo For Free
                 <svg
                   className={`w-5 h-5 transition-transform duration-300 ${
                     isHovered === "primary" ? "translate-x-1" : ""
@@ -192,13 +192,13 @@ const HeroSection = () => {
 
             {/* Secondary CTA */}
             <Link
-              href="/products"
+              href="/projects"
               onMouseEnter={() => setIsHovered("secondary")}
               onMouseLeave={() => setIsHovered(null)}
               className="group relative inline-flex items-center gap-2 px-8 py-4 border border-white/10 hover:border-white/20 text-white font-semibold rounded-2xl backdrop-blur-xl bg-white/[0.05] transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-black/20 hover:bg-white/[0.08]"
             >
               <span className="relative z-10 flex items-center gap-2">
-                View Our Products
+                View Our Projects
                 <svg
                   className={`w-5 h-5 transition-transform duration-300 ${
                     isHovered === "secondary" ? "translate-x-1" : ""

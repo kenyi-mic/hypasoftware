@@ -2,12 +2,31 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import "leaflet/dist/leaflet.css";
 
 // Dynamically import the entire map with SSR disabled
 const MapContainer = dynamic(
   () =>
     import("react-leaflet").then(async (mod) => {
       const L = await import("leaflet");
+
+      // Fix default marker icon issue with proper typing
+      const defaultIcon = L.Icon.Default.prototype as unknown as Record<
+        string,
+        unknown
+      >;
+      if ("_getIconUrl" in defaultIcon) {
+        delete defaultIcon._getIconUrl;
+      }
+
+      L.Icon.Default.mergeOptions({
+        iconRetinaUrl:
+          "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
+        iconUrl:
+          "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
+        shadowUrl:
+          "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
+      });
 
       // Create custom blue marker icon
       const customIcon = new L.Icon({
@@ -21,7 +40,9 @@ const MapContainer = dynamic(
         shadowSize: [41, 41],
       });
 
-      const officePosition: [number, number] = [4.8535, 31.6075];
+      // Updated coordinates for Kololo, next to American Residence
+      // ahead of Cooperative Bank Kololo, immediately after junction on left going to airport
+      const officePosition: [number, number] = [4.8439, 31.5961];
 
       return {
         default: () => (
@@ -44,7 +65,9 @@ const MapContainer = dynamic(
                   <strong className="text-sm">Hypasoftware HQ</strong>
                   <br />
                   <span className="text-xs">
-                    Tongping Area, Near American Residence
+                    Kololo, Near American Residence
+                    <br />
+                    Ahead of Cooperative Bank
                     <br />
                     Juba, South Sudan
                   </span>
@@ -72,7 +95,7 @@ const MapContainer = dynamic(
 
 const OfficeMap = () => {
   const handleOpenInGoogleMaps = () => {
-    window.open("https://www.google.com/maps?q=4.8535,31.6075", "_blank");
+    window.open("https://www.google.com/maps?q=4.8439,31.5961", "_blank");
   };
 
   return (
@@ -111,7 +134,7 @@ const OfficeMap = () => {
               Hypasoftware HQ
             </h3>
             <p className="text-gray-500 dark:text-gray-400 text-sm">
-              Tongping Area, Near American Residence, Juba, South Sudan
+              Kololo, Near American Residence, Ahead of Cooperative Bank
             </p>
             <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">
               Mon-Fri: 8AM-6PM • Sat: 9AM-2PM • Sun: Closed

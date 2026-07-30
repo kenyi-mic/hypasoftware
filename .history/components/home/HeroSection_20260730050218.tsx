@@ -48,7 +48,7 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative h-screen pt-60 flex items-center justify-center overflow-hidden bg-slate-950">
+    <section className="relative h-screen py-30 flex items-center justify-center overflow bg-slate-950">
       {/* Sophisticated Video Background */}
       <div className="absolute inset-0 z-0">
         {/* Multi-layered gradient background */}
@@ -109,7 +109,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.8 }}
-            className="text-5xl sm:text-7xl lg:text-8xl font-bold mb-8 tracking-tight"
+            className="text-4xl sm:text-6xl lg:text-5xl font-bold mb-8 tracking-tight"
           >
             <span
               className={`bg-gradient-to-r ${colors.accent.gradient} bg-clip-text text-transparent animate-gradient bg-[length:200%_auto]`}
@@ -163,7 +163,7 @@ const HeroSection = () => {
           >
             {/* Primary CTA */}
             <Link
-              href="/demo"
+              href="/contact/contact"
               onMouseEnter={() => setIsHovered("primary")}
               onMouseLeave={() => setIsHovered(null)}
               className="group relative inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold rounded-2xl transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-indigo-500/25 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-indigo-950"
