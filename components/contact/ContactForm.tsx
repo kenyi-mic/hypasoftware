@@ -8,9 +8,10 @@ import { FaPaperPlane, FaSpinner } from "react-icons/fa";
 interface ContactFormProps {
   onSubmit: (data: ContactFormData) => Promise<void>;
   isSubmitting: boolean;
+  onReset?: () => void; // Optional reset callback
 }
 
-const ContactForm = ({ onSubmit, isSubmitting }: ContactFormProps) => {
+const ContactForm = ({ onSubmit, isSubmitting, onReset }: ContactFormProps) => {
   const [formData, setFormData] = useState<ContactFormData>({
     name: "",
     email: "",
@@ -45,6 +46,9 @@ const ContactForm = ({ onSubmit, isSubmitting }: ContactFormProps) => {
       phone: "",
       inquiryType: "general",
     });
+    if (onReset) {
+      onReset();
+    }
   };
 
   return (

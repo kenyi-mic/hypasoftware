@@ -20,25 +20,30 @@ const ContactContent = (): React.ReactElement => {
     setSubmitStatus("idle");
 
     try {
-      // Simulate API call
-      await new Promise<void>((resolve) => setTimeout(resolve, 2000));
-      console.log("Form submitted:", formData);
-
-      // Example with fetch:
-      /*
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      // Send to API endpoint
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(formData),
       });
-      
-      if (!response.ok) throw new Error('Failed to submit form');
-      */
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to send message");
+      }
 
       setSubmitStatus("success");
     } catch (error: unknown) {
       console.error("Error submitting form:", error);
       setSubmitStatus("error");
+
+      // Reset error after 5 seconds
+      setTimeout(() => {
+        setSubmitStatus("idle");
+      }, 5000);
     } finally {
       setIsSubmitting(false);
     }
